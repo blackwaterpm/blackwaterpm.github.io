@@ -6,6 +6,7 @@
   const { esc, db, icon } = BW;
   const V = BW.views;
   const F = BW.files;
+  const TK = new Proxy({}, { get: (_, k) => BW.takeoff[k] }); // pricing helpers from takeoff.js
   BW.ui = BW.ui || {};
   const S = BW.ui.plans = BW.ui.plans || { open: null, page: 1, mode: 'sheet', tool: 'pan' };
 
@@ -150,11 +151,12 @@
     const n = Object.values(r.sheets || {});
     const walls = n.reduce((t, s) => t + (s.walls || []).length, 0);
     const marks = n.reduce((t, s) => t + (s.marks || []).length, 0);
+    const priced = BW.takeoff ? BW.sum(n, s => BW.takeoff.sheetTotal(s)) : 0;
     return `<article class="sheet">
       <button class="sthumb" data-open="${esc(r.id)}" aria-label="Open ${esc(r.title)}"><img data-thumb="${esc(r.id)}" alt=""></button>
       <div class="sbody"><div class="row sp"><b class="clip1">${esc(r.number ? r.number + ' ' : '')}${esc(r.title)}</b>${BW.sync.readOnly ? '' : `<button class="icon-btn" data-edit="${esc(r.id)}" aria-label="Edit sheet details">${icon('settings')}</button>`}</div>
         <p class="mute sm">${r.kind === 'pdf' ? `${r.pages} page${r.pages > 1 ? 's' : ''}` : 'Image'}${r.rev ? ` · Rev ${esc(r.rev)}` : ''} · ${esc(BW.fmtDate((r.created || '').slice(0, 10)))}</p>
-        <div class="row">${marks ? `<span class="tag info">${marks} measurement${marks > 1 ? 's' : ''}</span>` : ''}${walls ? `<span class="tag acc">${walls} walls traced</span>` : ''}</div>
+        <div class="row">${marks ? `<span class="tag info">${marks} measurement${marks > 1 ? 's' : ''}</span>` : ''}${priced ? `<span class="tag">${esc(BW.money(priced))} priced</span>` : ''}${walls ? `<span class="tag acc">${walls} walls traced</span>` : ''}</div>
         <div class="row"><button class="btn sm" data-open="${esc(r.id)}">${icon('ruler')} Open</button><button class="btn sm" data-open="${esc(r.id)}" data-mode="3d">${icon('cube')} 3D walkthrough</button></div></div></article>`;
   }
   function editSheet(r) {
@@ -521,14 +523,19 @@
       const sh = sheet(), marks = sh.marks || [], k = f();
       const tot = tp => marks.filter(m => m.t === tp);
       const lens = tot('len'), areas = tot('area'), counts = tot('count');
+      const priceRow = (m, i) => {
+        if (ro && !TK.hasPrice(m)) return '';
+        const c = TK.cost(m, sh), u = TK.UNIT[m.t];
+        return `<div class="mprice"><span class="tk-in">$<input class="cin" data-price="${i}" value="${TK.hasPrice(m) ? esc(m.price) : ''}" inputmode="decimal" placeholder="Price" aria-label="Price per ${u}, ${esc(m.name || 'measurement ' + (i + 1))}" ${ro ? 'readonly' : ''}><small class="mute">/${u}</small></span><b>${c == null ? (TK.hasPrice(m) ? '<span class="mute">set scale</span>' : '') : esc(BW.money(c))}</b></div>`;
+      };
       side.innerHTML = `
         <section><h3>Measurements</h3>
           ${!k ? `<p class="note warn">No scale yet. ${rec0.kind === 'pdf' ? 'Pick the drawing scale, or' : ''} calibrate from a dimension you know.</p>` : ''}
           ${marks.length ? `<ul class="mlist">${marks.map((m, i) => `<li><span class="sw" style="background:${COLORS[m.t]}"></span>
             <input aria-label="Name" data-name="${i}" value="${esc(m.name || '')}" placeholder="${m.t === 'len' ? 'Length' : m.t === 'area' ? 'Area' : 'Count'} ${i + 1}" ${ro ? 'readonly' : ''}>
-            <b>${esc(valueOf(m))}</b>${m.t === 'area' && k ? `<small class="mute">perimeter ${esc(fmtFt((polyLen(m.pts) + dist(m.pts[0], m.pts[m.pts.length - 1])) * k))}</small>` : ''}</li>`).join('')}</ul>
-            <div class="mtot">${lens.length ? `<span>Total length <b>${k ? esc(fmtFt(BW.sum(lens, m => polyLen(m.pts)) * k)) : '—'}</b></span>` : ''}${areas.length ? `<span>Total area <b>${k ? esc(fmtSf(BW.sum(areas, m => polyArea(m.pts)) * k * k)) : '—'}</b></span>` : ''}${counts.length ? `<span>Items counted <b>${BW.sum(counts, m => m.pts.length)}</b></span>` : ''}</div>
-            <button class="btn sm" data-copy>${icon('copy')} Copy list</button>`
+            <b>${esc(valueOf(m))}</b>${m.t === 'area' && k ? `<small class="mute">perimeter ${esc(fmtFt((polyLen(m.pts) + dist(m.pts[0], m.pts[m.pts.length - 1])) * k))}</small>` : ''}${priceRow(m, i)}</li>`).join('')}</ul>
+            <div class="mtot">${lens.length ? `<span>Total length <b>${k ? esc(fmtFt(BW.sum(lens, m => polyLen(m.pts)) * k)) : '—'}</b></span>` : ''}${areas.length ? `<span>Total area <b>${k ? esc(fmtSf(BW.sum(areas, m => polyArea(m.pts)) * k * k)) : '—'}</b></span>` : ''}${counts.length ? `<span>Items counted <b>${BW.sum(counts, m => m.pts.length)}</b></span>` : ''}${marks.some(TK.hasPrice) ? `<span>Priced total <b>${esc(BW.money(TK.sheetTotal(sh)))}</b></span>` : ''}</div>
+            <div class="row"><button class="btn sm" data-copy>${icon('copy')} Copy list</button><a class="btn sm" href="#p-${esc(rec0.projectId)}-takeoff">${icon('dollar')} Job takeoff</a></div>`
           : `<p class="mute sm">Pick Length, Area or Count above and click on the sheet.</p>`}
           ${chain.length && tool === 'count' ? `<p class="sm">Counting: <b>${chain.length}</b> <button class="btn sm" data-savecount>Save this count</button></p>` : ''}
         </section>
@@ -538,13 +545,24 @@
           <div class="fld half"><label for="pvT">Wall thickness</label><input id="pvT" value="${esc(fmtFt(sh.thick || .5))}" ${ro ? 'readonly' : ''}></div></div>
           <button class="btn primary sm" data-3d>${icon('cube')} Open 3D walkthrough</button>
         </section>`;
-      side.querySelectorAll('[data-name]').forEach(inp => inp.onchange = () => { const i = +inp.dataset.name; mutate(sh2 => { sh2.marks[i].name = inp.value.trim(); }); });
+      side.querySelectorAll('[data-name]').forEach(inp => inp.onchange = () => {
+        const i = +inp.dataset.name, name = inp.value.trim(), m0 = marks[i];
+        const known = m0 && !TK.hasPrice(m0) ? TK.remembered(rec0.projectId, name, m0.t) : null;
+        mutate(sh2 => { const m = sh2.marks[i]; m.name = name; if (known) { m.price = known.price; if (!m.code && known.code) m.code = known.code; } });
+        if (known) BW.toast(`Used the ${TK.fmtPrice(known.price)}/${TK.UNIT[m0.t]} price from another ${name}`);
+      });
+      side.querySelectorAll('[data-price]').forEach(inp => inp.onchange = () => {
+        const v = TK.readPrice(inp.value);
+        if (v === undefined) { BW.toast('Enter a price like 12.50'); return; }
+        const i = +inp.dataset.price;
+        mutate(sh2 => { sh2.marks[i].price = v; });
+      });
       const hI = side.querySelector('#pvH'), tI = side.querySelector('#pvT');
       if (hI) hI.onchange = () => { const v = parseFt(hI.value); if (v > 0) mutate(s2 => { s2.height = v; }); else BW.toast('Enter a height like 12\' 0"'); };
       if (tI) tI.onchange = () => { const v = parseFt(tI.value); if (v > 0) mutate(s2 => { s2.thick = v; }); else BW.toast('Enter a thickness like 6"'); };
       const cp = side.querySelector('[data-copy]');
       if (cp) cp.onclick = () => {
-        const txt = marks.map((m, i) => `${m.name || (m.t === 'len' ? 'Length' : m.t === 'area' ? 'Area' : 'Count') + ' ' + (i + 1)}\t${valueOf(m)}`).join('\n');
+        const txt = marks.map((m, i) => { const c = TK.cost(m, sh); return `${m.name || (m.t === 'len' ? 'Length' : m.t === 'area' ? 'Area' : 'Count') + ' ' + (i + 1)}\t${valueOf(m)}${TK.hasPrice(m) ? `\t${TK.fmtPrice(m.price)}/${TK.UNIT[m.t]}\t${c == null ? '' : BW.money(c)}` : ''}`; }).join('\n');
         navigator.clipboard.writeText(`${rec0.title}\n${txt}`).then(() => BW.toast('Measurements copied'), () => BW.toast('Copy was blocked here'));
       };
       side.querySelectorAll('[data-3d]').forEach(b => b.onclick = open3d);

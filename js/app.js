@@ -7,7 +7,7 @@
     ['payapps', 'Pay applications', 'receipt'], ['subs', 'Subcontracts', 'contract'], ['directory', 'Directory', 'users'], ['time', 'Time cards', 'clock'], ['equipment', 'Equipment', 'truck'], ['reports', 'Reports', 'chart'], ['admin', 'Settings', 'settings'],
   ];
   const TOOLS = [
-    ['', [['overview', 'Overview', 'home'], ['schedule', 'Schedule', 'gantt'], ['plans', 'Plans & 3D', 'layers']]],
+    ['', [['overview', 'Overview', 'home'], ['schedule', 'Schedule', 'gantt'], ['plans', 'Plans & 3D', 'layers'], ['takeoff', 'Takeoff', 'ruler']]],
     ['Financials', [['budget', 'Budget', 'dollar'], ['payapps', 'Pay applications', 'receipt'], ['sov', 'Schedule of values', 'list'], ['commitments', 'Subcontracts', 'contract'], ['changeOrders', 'Change orders', 'swap'], ['invoices', 'Owner invoices', 'receipt']]],
     ['Field', [['dailyLogs', 'Daily logs', 'book'], ['punch', 'Punch list', 'punch'], ['safety', 'Safety & inspections', 'shield'], ['time', 'Time', 'clock'], ['todos', 'To-dos', 'check']]],
     ['Design & client', [['rfis', 'RFIs', 'rfi'], ['submittals', 'Submittals', 'submittal'], ['selections', 'Selections', 'swatch'], ['meetings', 'Meetings', 'meeting'], ['documents', 'Documents', 'doc'], ['warranty', 'Warranty', 'wrench']]],
