@@ -4,7 +4,7 @@
 
   const COMPANY = [
     ['dashboard', 'Dashboard', 'dashboard'], ['projects', 'Projects', 'folder'], ['calendar', 'Calendar', 'calendar'], ['todos', 'To-dos', 'check'],
-    ['payapps', 'Pay applications', 'receipt'], ['subs', 'Subcontracts', 'contract'], ['directory', 'Directory', 'users'], ['time', 'Time cards', 'clock'], ['equipment', 'Equipment', 'truck'], ['reports', 'Reports', 'chart'], ['admin', 'Settings', 'settings'],
+    ['payapps', 'Pay applications', 'receipt'], ['subs', 'Subcontracts', 'contract'], ['directory', 'Directory', 'users'], ['time', 'Time cards', 'clock'], ['equipment', 'Equipment', 'truck'], ['reports', 'Reports', 'chart'], ['quickbooks', 'QuickBooks', 'dollar'], ['admin', 'Settings', 'settings'],
   ];
   const TOOLS = [
     ['', [['overview', 'Overview', 'home'], ['schedule', 'Schedule', 'gantt'], ['plans', 'Plans & 3D', 'layers']]],

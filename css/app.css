@@ -763,3 +763,11 @@ html.locked .app{visibility:hidden}
 .m3pad{grid-template-rows:repeat(3,52px)}
 .m3pad [data-k=jump]{grid-column:1/4;grid-row:3;font-size:15px;font-weight:700}
 .pvhint.flash{background:rgba(27,142,191,.92)}
+/* QuickBooks page */
+.qb-body{padding:8px 18px 16px}
+.qb-body .note{margin:0 0 10px}
+.qb-body .tbl-wrap{margin:0 0 6px}
+.qb-body .row{margin-top:10px}
+.qb-codes{margin-top:12px}
+.qb-codes summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+.qb-codes input{width:100%}
