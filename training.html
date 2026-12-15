@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwater PM training</title>
+<meta name="theme-color" content="#07090c">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#e8ecf0,#090b0e);
+  --panel:light-dark(#ffffff,#12161b);
+  --panel2:light-dark(#f3f6f9,#181d23);
+  --ink:light-dark(#0c1117,#e7ecf1);
+  --mute:light-dark(#55606b,#98a3ae);
+  --line:light-dark(#d3dbe3,#27303a);
+  --acc:light-dark(#11709f,#3fa9de);
+  --acc-ink:light-dark(#ffffff,#04121b);
+  --acc-soft:light-dark(#dcecf6,#0f2533);
+  --side:#07090c;--side-ink:#e6ebf0;--side-mute:#8b97a4;--side-line:#1e2731;
+  --ok:light-dark(#1f6e4c,#62c79a);--ok-bg:light-dark(#dcefe4,#15291f);
+  --warn:light-dark(#8f5500,#e8b257);--warn-bg:light-dark(#fbebc9,#2f2512);
+  --r:10px;
+  --f:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+.side{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;overflow:auto;padding:20px 14px 28px}
+.brand{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none;padding:0 6px 16px;border-bottom:1px solid var(--side-line);margin-bottom:14px}
+.brand img{width:40px;height:auto}
+.brand b{display:block;font-size:17px;line-height:1.2}
+.brand small{color:var(--side-mute);font-size:13px}
+.prog{padding:0 6px 14px}
+.prog .bar{height:8px;border-radius:8px;background:#1b2530;overflow:hidden;margin-top:6px}
+.prog .bar i{display:block;height:100%;width:0;background:#1b8ebf;transition:width .3s}
+.prog span{font-size:13px;color:var(--side-mute)}
+.toc{list-style:none;margin:0;padding:0}
+.toc a{display:flex;gap:10px;align-items:center;color:var(--side-ink);text-decoration:none;padding:7px 8px;border-radius:8px;font-size:14.5px}
+.toc a:hover{background:#131a22}
+.toc .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #3a4653;display:grid;place-items:center;font-size:12px;color:var(--side-mute)}
+.toc a.done .n{background:#1b8ebf;border-color:#1b8ebf;color:#fff}
+.toc .sep{color:var(--side-mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:14px 8px 4px}
+.side .open{display:block;margin:18px 6px 0;text-align:center;background:#1b8ebf;color:#fff;text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:600}
+main{padding:32px clamp(16px,4vw,56px) 80px;max-width:980px}
+.hero h1{font-size:clamp(28px,4vw,38px);line-height:1.15;margin:0 0 8px}
+.hero p{color:var(--mute);margin:0 0 6px;max-width:62ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.btn{font:inherit;font-size:14.5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.mobnav{display:none;margin:14px 0 0}
+.mobnav select{font:inherit;width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+section.lesson,section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px clamp(16px,3vw,28px);margin:22px 0}
+.lesson header{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.lesson header .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-weight:700}
+.lesson h2{margin:2px 0 0;font-size:23px;line-height:1.25}
+.lesson .for{color:var(--mute);margin:2px 0 0}
+.lesson h3{font-size:16px;margin:20px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.lesson h4{font-size:17px;margin:18px 0 4px}
+ol,ul{padding-left:1.3em;margin:6px 0}
+li{margin:4px 0}
+li::marker{color:var(--mute)}
+.ui{display:inline-block;font-size:.92em;font-weight:600;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:1.5;white-space:nowrap}
+kbd{font:600 .85em var(--f);background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px}
+.note{background:var(--warn-bg);border-radius:8px;padding:10px 14px;margin:14px 0}
+.note b{color:var(--warn)}
+.try{background:var(--acc-soft);border-radius:8px;padding:12px 16px;margin:18px 0 6px}
+.try > b{display:block;color:var(--acc);margin-bottom:2px}
+.done-row{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.done-row input{width:20px;height:20px;accent-color:#1b8ebf}
+.done-row label{font-weight:600;cursor:pointer}
+.done-row .ok{color:var(--ok);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13.5px}
+.soon{border-style:dashed}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.foot{color:var(--mute);font-size:14px;margin-top:30px}
+@media (max-width:860px){
+  .wrap{display:block}
+  .side{display:none}
+  .mobnav{display:block}
+  main{padding-top:22px}
+}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;font-size:12pt}
+  .side,.tools,.mobnav,.done-row{display:none!important}
+  .wrap{display:block}
+  main{max-width:none;padding:0}
+  section.lesson,section.card{border:none;padding:0;margin:0 0 18pt;break-inside:auto}
+  .lesson{break-before:page}
+  .lesson:first-of-type{break-before:auto}
+  .try,.note{border:1px solid #bbb;background:none}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side" aria-label="Lessons">
+    <a class="brand" href="#top"><img src="img/bw-mark-dark.png" alt=""><span><b>Blackwater PM</b><small>Training</small></span></a>
+    <div class="prog"><span id="progTxt">0 of 15 lessons done</span><div class="bar"><i id="progBar"></i></div></div>
+    <ul class="toc" id="toc"></ul>
+    <a class="open" href="https://blackwaterpm.github.io/" target="_blank" rel="noopener">Open Blackwater PM</a>
+  </aside>
+
+  <main id="top">
+    <div class="hero">
+      <h1>Learn Blackwater PM</h1>
+      <p>Fifteen short lessons that walk through every screen in the app, in the order you would set up a real job. Each one has the steps, the things that trip people up, and a short practice task.</p>
+      <p>Keep the app open in another tab and follow along. Tick each lesson when you finish it. Your progress is saved in this browser.</p>
+      <div class="tools">
+        <a class="btn primary" href="https://blackwaterpm.github.io/" target="_blank" rel="noopener">Open Blackwater PM</a>
+        <button class="btn" id="printBtn" type="button">Print or save as PDF</button>
+        <button class="btn" id="resetBtn" type="button">Start over</button>
+      </div>
+      <div class="mobnav"><label for="jump" class="sr">Jump to a lesson</label><select id="jump"></select></div>
+    </div>
+
+    <!-- 1 -->
+    <section class="lesson" id="l1" data-title="Before you start">
+      <header><span class="num">1</span><div><h2>Before you start</h2><p class="for">Where your data lives, how to practice without touching real jobs, and how to keep a backup.</p></div></header>
+
+      <h3>Where your data lives</h3>
+      <p>Blackwater PM runs in your web browser. There is no account and no server. Everything you enter is saved in the browser on the phone or computer you are using. Open the app on a different device and it starts empty until you bring your data over with a backup file (lesson 15).</p>
+      <ul>
+        <li>Records like projects, logs and pay apps are saved in the browser and go into the backup file.</li>
+        <li>Plan sheets you upload stay on that one device. They are not in the backup.</li>
+        <li>Clearing your browser history or site data deletes everything for this site. Export a backup first.</li>
+      </ul>
+
+      <h3>The first screen</h3>
+      <p>The very first time you open the app on a device, it asks how you want to start:</p>
+      <ul>
+        <li><span class="ui">Import a backup</span> loads a .json backup you exported somewhere else.</li>
+        <li><span class="ui">Try it with sample data</span> fills the app with seven made-up jobs, full schedules, budgets, RFIs and logs, so every screen has something in it.</li>
+        <li><span class="ui">Start empty</span> gives you a clean app with cost codes already set up.</li>
+      </ul>
+
+      <h3>How to practice safely</h3>
+      <ol>
+        <li>Open a private or incognito window in your browser (in Chrome: menu, then New Incognito window).</li>
+        <li>Go to blackwaterpm.github.io in that window.</li>
+        <li>Pick <span class="ui">Try it with sample data</span>.</li>
+        <li>Work through the practice tasks in these lessons there.</li>
+        <li>Close the private window when you are done. The practice data goes away and your real data was never touched.</li>
+      </ol>
+      <div class="note"><b>Careful:</b> Settings has a <span class="ui">Load sample data</span> button. On a device that already holds real jobs, it replaces everything. Use a private window for practice instead.</div>
+
+      <div class="try"><b>Practice</b>Open a private window, load the sample data, and look at the dashboard. You should see a greeting and a list of jobs.</div>
+      <div class="done-row"><input type="checkbox" id="d1" data-l="l1"><label for="d1">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="lesson" id="l2" data-title="Getting around">
+      <header><span class="num">2</span><div><h2>Getting around</h2><p class="for">The sidebar, the project picker, the New button and search.</p></div></header>
+
+      <h3>The sidebar</h3>
+      <p>The top of the dark sidebar has the company pages, which cover every job at once: <span class="ui">Dashboard</span>, <span class="ui">Projects</span>, <span class="ui">Calendar</span>, <span class="ui">To-dos</span>, <span class="ui">Pay applications</span>, <span class="ui">Subcontracts</span>, <span class="ui">Directory</span>, <span class="ui">Time cards</span>, <span class="ui">Equipment</span>, <span class="ui">Reports</span> and <span class="ui">Settings</span>.</p>
+      <p>Below that is the <span class="ui">Project</span> picker. Choose a job and the sidebar fills with that job's tools, in four groups:</p>
+      <table>
+        <tr><th>Group</th><th>Tools</th></tr>
+        <tr><td>(top)</td><td>Overview, Schedule, Plans &amp; 3D</td></tr>
+        <tr><td>Financials</td><td>Budget, Pay applications, Schedule of values, Subcontracts, Change orders</td></tr>
+        <tr><td>Field</td><td>Daily logs, Punch list, Safety &amp; inspections, Time, To-dos</td></tr>
+        <tr><td>Design &amp; client</td><td>RFIs, Submittals, Selections, Meetings, Documents, Warranty</td></tr>
+      </table>
+      <p>Small badges next to a tool show counts. A red badge means something is overdue, like late RFIs.</p>
+      <p>On a phone the sidebar is hidden. Tap the three-line menu button at the top left to open it.</p>
+
+      <h3>The New button</h3>
+      <p>The blue <span class="ui">New</span> button at the top right makes a new record from anywhere. When you are inside a job it offers that job's records first (daily log, RFI, change order, punch item, subcontract, sub payment, pay application, expense, plan sheets, schedule activity). It always offers a new project, to-do, time entry and contact.</p>
+
+      <h3>Search</h3>
+      <ol>
+        <li>Click <span class="ui">Search or jump to…</span> at the top, or press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>.</li>
+        <li>Type part of a job name, a person, an RFI, a subcontract or a schedule activity.</li>
+        <li>Use the arrow keys and press <kbd>Enter</kbd>, or click a result, to jump straight to it.</li>
+      </ol>
+      <p>You can also type a command, like "new daily log".</p>
+
+      <h3>Forms</h3>
+      <p>Records open in a panel that slides in from the right. Fields marked with a star are required.</p>
+      <ul>
+        <li><kbd>Ctrl</kbd> <kbd>Enter</kbd> saves the panel. <kbd>Esc</kbd> closes it.</li>
+        <li><kbd>N</kbd> starts a new record on whatever list you are looking at.</li>
+        <li>When you delete something, a message pops up at the bottom with an <span class="ui">Undo</span> button for a few seconds.</li>
+      </ul>
+
+      <h3>Lists</h3>
+      <p>Most tools (RFIs, punch list, to-dos and the rest) use the same list layout:</p>
+      <ul>
+        <li>Search box and filter chips across the top, such as <span class="ui">All</span>, <span class="ui">Open</span>, each status, and a red <span class="ui">Overdue</span> chip when something is late.</li>
+        <li>Click a column heading to sort.</li>
+        <li>Click a row to open it.</li>
+        <li><span class="ui">Export</span> downloads the list as a CSV that opens in Excel.</li>
+      </ul>
+
+      <div class="try"><b>Practice</b>Press <kbd>Ctrl</kbd> <kbd>K</kbd>, type "framing", and jump to a schedule activity. Then pick a different job in the Project picker and open its Punch list.</div>
+      <div class="done-row"><input type="checkbox" id="d2" data-l="l2"><label for="d2">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="lesson" id="l3" data-title="Directory">
+      <header><span class="num">3</span><div><h2>Directory: people and companies</h2><p class="for">Everyone you work with. Set this up first, because almost every other screen picks people from it.</p></div></header>
+
+      <h3>Add a contact</h3>
+      <ol>
+        <li>Open <span class="ui">Directory</span> in the sidebar.</li>
+        <li>Click <span class="ui">New contact</span>.</li>
+        <li>Fill in <span class="ui">Name</span>, <span class="ui">Company</span> and <span class="ui">Type</span>.</li>
+        <li>Add <span class="ui">Role or trade</span>, <span class="ui">Phone</span> and <span class="ui">Email</span>.</li>
+        <li>Click <span class="ui">Create contact</span>.</li>
+      </ol>
+
+      <h3>Why the Type matters</h3>
+      <p>The type decides where a person shows up in other screens.</p>
+      <table>
+        <tr><th>Type</th><th>Shows up in</th></tr>
+        <tr><td>Employee</td><td>Time clock, time cards, project manager and superintendent, to-dos, daily log author</td></tr>
+        <tr><td>Subcontractor, Vendor</td><td>Subcontracts, punch and warranty assignments, schedule resources</td></tr>
+        <tr><td>Client</td><td>The client on a project</td></tr>
+        <tr><td>Design team</td><td>Architect on a project, RFI ball in court, submittal approver</td></tr>
+        <tr><td>Agency / inspector</td><td>Your record of inspectors and agency contacts</td></tr>
+      </table>
+      <p>For employees, fill in <span class="ui">Labor cost per hour (staff)</span>. The app multiplies hours on time cards by this rate and posts the labor cost to each job's budget.</p>
+      <p>The <span class="ui">Role or trade</span> field also helps schedule templates. When a template adds "Framing", it looks for a contact whose trade says framing and assigns them.</p>
+      <p>Phone numbers and emails in the list are links. On a phone, tap one to call or start an email.</p>
+
+      <div class="try"><b>Practice</b>Add yourself as an Employee with a labor rate. Add one subcontractor with a trade, like "Electrical".</div>
+      <div class="done-row"><input type="checkbox" id="d3" data-l="l3"><label for="d3">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="lesson" id="l4" data-title="Projects">
+      <header><span class="num">4</span><div><h2>Projects</h2><p class="for">Set up a job, move it through your pipeline, and read its Overview page.</p></div></header>
+
+      <h3>Create a project</h3>
+      <ol>
+        <li>Open <span class="ui">Projects</span> and click <span class="ui">New project</span>.</li>
+        <li>Fill in <span class="ui">Job number</span> and <span class="ui">Project name</span>. The number fills in with the next one.</li>
+        <li>Pick the <span class="ui">Status</span> (Bid, Pre-construction, Active, On hold, Closeout or Complete) and the <span class="ui">Client</span>.</li>
+        <li>Enter the <span class="ui">Street address</span> and <span class="ui">City, state</span>. The time clock uses this to find the job site and its weather.</li>
+        <li>Enter the <span class="ui">Contract value</span> and <span class="ui">Start date</span>. The schedule calculates from the start date.</li>
+        <li>Pick the <span class="ui">Project manager</span>, <span class="ui">Superintendent</span> and <span class="ui">Architect / engineer</span>.</li>
+        <li>Under <span class="ui">Start from a template</span>, pick a <span class="ui">Schedule template</span> and a <span class="ui">Budget template</span> (Commercial or Residential), or None.</li>
+        <li>Click <span class="ui">Create project</span>.</li>
+      </ol>
+      <div class="note"><b>Enter the contract value before you pick a budget template.</b> The template spreads the budget from the contract value. With no contract value, every budget line comes in at $0.</div>
+
+      <h3>Table and Board</h3>
+      <ul>
+        <li><span class="ui">Table</span> lists every job with status, PM, schedule progress, finish date, contract and margin.</li>
+        <li><span class="ui">Board</span> shows a column for each status. Drag a card to another column to change its status. An <span class="ui">Undo</span> shows up if you drop it in the wrong place.</li>
+        <li>The chips (<span class="ui">Open jobs</span>, <span class="ui">All</span>, and each status) filter the list. The search box looks at name, number, client, city and PM.</li>
+      </ul>
+
+      <h3>The Overview page</h3>
+      <p>Click any job to open its Overview. It shows the contract and margin numbers, team, scope, the schedule by phase, what's coming up and the latest daily log. Use <span class="ui">Edit project</span> to change any project details later.</p>
+
+      <div class="try"><b>Practice</b>Create a project called "Training job" with a contract value of $1,500,000, the Commercial schedule template and the Commercial budget template. Then drag it from Bid to Active on the Board.</div>
+      <div class="done-row"><input type="checkbox" id="d4" data-l="l4"><label for="d4">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="lesson" id="l5" data-title="Schedule">
+      <header><span class="num">5</span><div><h2>Schedule</h2><p class="for">A CPM schedule with a Gantt chart, critical path, baseline, a three-week lookahead and crew conflicts.</p></div></header>
+
+      <h3>Start a schedule</h3>
+      <p>If the job has no schedule, the page offers <span class="ui">Use commercial template</span> (28 activities, notice to proceed through substantial completion), <span class="ui">Use residential template</span> (30 activities, contract signed through homeowner walkthrough) or <span class="ui">Add activity</span>. Templates come with phases, durations, links and milestones already set.</p>
+
+      <h3>Add or change an activity</h3>
+      <ol>
+        <li>Click <span class="ui">Activity</span> at the top, or click an activity name in the chart.</li>
+        <li>Fill in <span class="ui">Activity name</span>, <span class="ui">Phase</span>, <span class="ui">ID</span> and <span class="ui">Duration (workdays)</span>.</li>
+        <li>In <span class="ui">Predecessors</span>, type the IDs of the activities that come before it. Examples below.</li>
+        <li>Set <span class="ui">% complete</span> as work moves along.</li>
+        <li>Optional: <span class="ui">Start no earlier than</span>, <span class="ui">Resource / crew</span>, <span class="ui">Milestone (zero duration)</span>, <span class="ui">Notes</span>.</li>
+        <li>Click <span class="ui">Add activity</span> or <span class="ui">Save changes</span>. The dates recalculate.</li>
+      </ol>
+
+      <h4>Writing predecessors</h4>
+      <table>
+        <tr><th>You type</th><th>Meaning</th></tr>
+        <tr><td>4</td><td>Starts after activity 4 finishes (finish to start)</td></tr>
+        <tr><td>7SS+2</td><td>Starts 2 workdays after activity 7 starts</td></tr>
+        <tr><td>9FF</td><td>Finishes when activity 9 finishes</td></tr>
+        <tr><td>4, 7SS+2</td><td>Both. Separate links with commas.</td></tr>
+      </table>
+
+      <h3>Reading the Gantt</h3>
+      <ul>
+        <li>Red bars are on the critical path. Any delay there moves the finish date.</li>
+        <li>Grey ghost bars behind the bars are the baseline.</li>
+        <li>A diamond is a milestone. The vertical line is today.</li>
+        <li><span class="ui">Day</span>, <span class="ui">Week</span> and <span class="ui">Month</span> change the zoom. The <span class="ui">Critical path</span>, <span class="ui">Baseline</span> and <span class="ui">Links</span> boxes turn those layers on and off.</li>
+        <li>Click the arrow on a phase row to fold it up.</li>
+        <li>Hover a bar to see its dates, float and resource.</li>
+      </ul>
+
+      <h3>Baseline and the numbers on top</h3>
+      <p>Once the schedule is agreed, click <span class="ui">Set baseline</span>. The strip at the top then shows <span class="ui">Variance</span>, meaning how many workdays the forecast finish is late or early against that baseline. <span class="ui">Behind plan</span> counts activities whose % complete is more than 15 points behind where their dates say they should be.</p>
+
+      <h3>3-week lookahead</h3>
+      <p>This tab shows the next 15 workdays, starting this Monday. Update <span class="ui">% done</span> right in the table during the weekly sub meeting. Each change saves as you type it. Print it with your browser's print command (<kbd>Ctrl</kbd> <kbd>P</kbd>) for the field.</p>
+
+      <h3>Resources</h3>
+      <p>A weekly grid of each crew's load. "2×" means a crew is on two activities at once. <span class="ui">Conflicts to resolve</span> lists each overlap so you can confirm the sub can staff both or add a lag.</p>
+
+      <h3>Good to know</h3>
+      <ul>
+        <li>Workdays are Monday to Friday. There are no holiday calendars yet.</li>
+        <li>% complete does not move dates. Update durations or links if the job is slipping.</li>
+        <li>A new activity is pre-linked to the last activity. Clear the Predecessors box if that is wrong.</li>
+        <li>If you change an activity's ID, other activities that pointed to the old ID lose that link. Fix their Predecessors too.</li>
+        <li>A predecessor typed wrong is ignored without a warning. Check the dates after you save.</li>
+        <li>Delete has no confirm box. Use the <span class="ui">Undo</span> button right away if you deleted the wrong one.</li>
+        <li><span class="ui">Export</span> downloads the schedule as a CSV for Excel.</li>
+      </ul>
+
+      <div class="try"><b>Practice</b>On "Training job", click <span class="ui">Set baseline</span>. Then open an early activity, add 5 days to its duration, and save. Check that the Variance shows 5 workdays late and the bar moved.</div>
+      <div class="done-row"><input type="checkbox" id="d5" data-l="l5"><label for="d5">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="lesson" id="l6" data-title="Budget and change orders">
+      <header><span class="num">6</span><div><h2>Budget and change orders</h2><p class="for">The cost-code budget, and how change orders raise the contract and the budget.</p></div></header>
+
+      <h3>Set up the budget</h3>
+      <ol>
+        <li>Open the job and click <span class="ui">Budget</span>.</li>
+        <li>If it is empty, pick <span class="ui">Use commercial budget</span>, <span class="ui">Use residential budget</span>, or <span class="ui">Add a cost code</span> to build it line by line.</li>
+        <li>Click any row to change its <span class="ui">Original budget</span> or add notes.</li>
+        <li>Tick <span class="ui">Self-performed</span> on lines your own crews do. Those lines forecast the full budget even when part of the work is committed.</li>
+      </ol>
+
+      <h3>Reading the budget</h3>
+      <table>
+        <tr><th>Column</th><th>What it means</th></tr>
+        <tr><td>Revised budget</td><td>Original budget plus approved change order costs</td></tr>
+        <tr><td>Pending changes</td><td>Change order costs not approved yet</td></tr>
+        <tr><td>Committed</td><td>Subcontracts and POs on that code</td></tr>
+        <tr><td>Cost to date</td><td>Sub and PO billings, plus labor from time cards, plus expenses not tied to a subcontract</td></tr>
+        <tr><td>Projected cost</td><td>The app's forecast of where the line will end up</td></tr>
+        <tr><td>Over / under</td><td>Revised budget minus projected cost. Lines over budget are flagged.</td></tr>
+      </table>
+      <p>Across the top: <span class="ui">Revised contract</span>, <span class="ui">Projected cost</span>, <span class="ui">Projected margin</span> (red under 8%), <span class="ui">Committed</span>, <span class="ui">Cost to date</span> and <span class="ui">Billed to owner</span>. The <span class="ui">Contract</span> card adds what has been billed, paid, and is left to bill.</p>
+
+      <h3>Make a change order</h3>
+      <ol>
+        <li>Open <span class="ui">Change orders</span> and click <span class="ui">New change order</span>.</li>
+        <li>Fill in <span class="ui">Title</span>, <span class="ui">Reason</span> and <span class="ui">Cost code</span>.</li>
+        <li>Enter <span class="ui">Price to owner</span> (what the owner pays) and <span class="ui">Cost to budget</span> (what it costs you). The list shows the margin.</li>
+        <li>Add <span class="ui">Schedule impact (workdays)</span> if it adds time.</li>
+        <li>Leave it <span class="ui">Pending</span> while the owner reviews it. Change it to <span class="ui">Approved</span> when they sign.</li>
+      </ol>
+      <p>Once approved, the price is added to the revised contract and the cost is added to that cost code's budget.</p>
+      <div class="note"><b>Two things an approved change order does not do by itself:</b> it does not go onto the schedule of values (use <span class="ui">Add approved change orders</span> there, lesson 8), and it does not change a subcontract (type the amount into that sub's <span class="ui">Approved change orders</span> field). Also, a change order with no cost code does not touch any budget line.</div>
+
+      <div class="try"><b>Practice</b>On "Training job", add a $25,000 change order with a $20,000 cost on a cost code. Approve it, then check that Revised contract went up by $25,000 on the Budget page.</div>
+      <div class="done-row"><input type="checkbox" id="d6" data-l="l6"><label for="d6">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="lesson" id="l7" data-title="Subcontracts and paying subs">
+      <header><span class="num">7</span><div><h2>Subcontracts and paying subs</h2><p class="for">Each subcontract or PO with its payments, retainage and lien waivers.</p></div></header>
+
+      <h3>Write a subcontract</h3>
+      <ol>
+        <li>In the job, open <span class="ui">Subcontracts</span> and click <span class="ui">New subcontract</span>.</li>
+        <li>Pick the <span class="ui">Type</span> (Subcontract or Purchase order) and the <span class="ui">Company</span> from your Directory.</li>
+        <li>Enter the <span class="ui">Scope</span>, <span class="ui">Cost code</span>, <span class="ui">Original contract amount</span> and <span class="ui">Retainage %</span> (10 by default).</li>
+        <li>Click <span class="ui">Create subcontract</span>. Its ledger opens right away.</li>
+      </ol>
+
+      <h3>Record a payment</h3>
+      <ol>
+        <li>Click the subcontract to open its ledger, then <span class="ui">Record payment</span>. (Or use <span class="ui">Pay a sub</span> on the dashboard.)</li>
+        <li>Enter <span class="ui">Work billed this period</span> from the sub's pay app. Retainage and <span class="ui">Amount paid</span> fill in for you.</li>
+        <li>Change those if the check was different.</li>
+        <li>Fill in <span class="ui">Date paid</span>, <span class="ui">Paid by</span> and <span class="ui">Check or reference #</span>.</li>
+        <li>Set <span class="ui">Lien waiver</span> to Not received, Conditional received or Unconditional received.</li>
+        <li>Click <span class="ui">Save payment</span>.</li>
+      </ol>
+
+      <h3>Release retainage</h3>
+      <p>At the end of the job, open the ledger and click <span class="ui">Release retainage</span>. It fills in a payment for the full amount held.</p>
+
+      <h3>Good to know</h3>
+      <ul>
+        <li>The <span class="ui">Lien waivers</span> column says "N waivers due" until each payment's waiver is marked unconditional. A conditional waiver still counts as due.</li>
+        <li>The company-level <span class="ui">Subcontracts</span> page shows every sub across all jobs, grouped by company.</li>
+        <li><span class="ui">Export payments</span> gives you a CSV of every payment.</li>
+        <li>Subcontracts feed the budget: the contract amount shows as Committed, and billings show as Cost to date.</li>
+      </ul>
+
+      <div class="try"><b>Practice</b>Write a $100,000 electrical subcontract on "Training job". Record a $20,000 billing. Check that it paid $18,000 and held $2,000 retainage, and that the Lien waivers column says a waiver is due.</div>
+      <div class="done-row"><input type="checkbox" id="d7" data-l="l7"><label for="d7">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="lesson" id="l8" data-title="Pay applications">
+      <header><span class="num">8</span><div><h2>Schedule of values and pay applications</h2><p class="for">AIA G702 and G703 billing, and the packet for the bank with invoices and lien waivers.</p></div></header>
+
+      <h3>Set up the schedule of values</h3>
+      <p>Open <span class="ui">Schedule of values</span> in the job. Load the lines one of three ways:</p>
+      <ul>
+        <li><span class="ui">Build from budget</span>: one line per budget code, with your fee spread so the lines add up to the contract.</li>
+        <li><span class="ui">Paste from Excel</span>: copy item, description and amount columns from your own SOV and paste. Check the preview, then click <span class="ui">Add lines</span>.</li>
+        <li><span class="ui">Add line</span>: one at a time.</li>
+      </ul>
+      <p>If the total doesn't match the contract on file, a warning tells you by how much. Fix it before your first application.</p>
+
+      <h3>Make a pay application</h3>
+      <ol>
+        <li>Click <span class="ui">New pay application</span>. The number, period (end of the month) and 10% retainage fill in.</li>
+        <li>In the continuation sheet, type each line's <span class="ui">This period</span> amount, or type the <span class="ui">%</span> complete and let the app work out the amount. Add <span class="ui">Materials stored</span> if any.</li>
+        <li>Press <kbd>Enter</kbd> to save a cell and move down the column.</li>
+        <li>Check line 8, <span class="ui">Current payment due</span>, in the summary card.</li>
+        <li>Click <span class="ui">Packet for the bank: invoices, lien waivers and backup</span>.</li>
+      </ol>
+
+      <h3>Build the packet</h3>
+      <ol>
+        <li>Under <span class="ui">G702 / G703</span>, leave the box ticked to include the summary and continuation sheet.</li>
+        <li>Under <span class="ui">Invoices and receipts</span>, click <span class="ui">Add unbilled</span> to pull in expenses, or <span class="ui">Upload invoices</span>. The app shows if your backup totals are short or over against the amount requested.</li>
+        <li>Under <span class="ui">Lien waivers</span>, click <span class="ui">Upload waivers</span>. For each one, fill in the company, waiver type, amount, through date and which sub payment it covers. The app warns you about subs paid this period with no waiver in the packet.</li>
+        <li>Add anything else under <span class="ui">Other backup</span>. Use the arrows to change the order.</li>
+        <li>Click <span class="ui">Build packet PDF</span>. It downloads one PDF with a cover page, the G702/G703, invoices, waivers and backup, with page numbers on every page.</li>
+        <li>Click <span class="ui">Mark submitted</span> when you send it.</li>
+      </ol>
+
+      <h3>Track it to payment</h3>
+      <p>Click a step in the status bar at the top of the packet: Draft, Submitted, In review, Approved, Paid. Dates are stamped for you. When you choose Paid, check the <span class="ui">Amount paid</span> and <span class="ui">Date paid</span>. A warning shows if the owner short-paid. The company <span class="ui">Pay applications</span> page lists every job's draws, how long each has been waiting, and what was paid in the last 30 days.</p>
+
+      <h3>Good to know</h3>
+      <ul>
+        <li>You can only type amounts while the application is a Draft. Set it back to Draft to change them.</li>
+        <li>Only one draft at a time per job. Finish it before starting the next.</li>
+        <li>Approved change orders need <span class="ui">Add approved change orders</span> on the schedule of values to show up as lines.</li>
+        <li>The packet takes PDFs and photos only. Save Excel or Word files as PDF first.</li>
+        <li>Status dropdowns in the tables change as soon as you pick. There is no confirm.</li>
+        <li>No schedule of values? <span class="ui">New pay application</span> lets you type in a draw amount and upload your own G703 instead.</li>
+      </ul>
+
+      <div class="try"><b>Practice</b>On "Training job", click <span class="ui">Build from budget</span>, make application 1, bill 10% on three lines, and open the packet. Click <span class="ui">Build packet PDF</span> and look at the file it downloads.</div>
+      <div class="done-row"><input type="checkbox" id="d8" data-l="l8"><label for="d8">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 9 -->
+    <section class="lesson" id="l9" data-title="Expenses and receipts">
+      <header><span class="num">9</span><div><h2>Expenses and receipts</h2><p class="for">Direct costs that don't come through a subcontract, and getting them into a pay app.</p></div></header>
+
+      <ol>
+        <li>Open <span class="ui">Pay applications</span> in the job and click <span class="ui">Expense</span>, or use <span class="ui">New</span>, <span class="ui">Expense or receipt</span>.</li>
+        <li>Fill in <span class="ui">Vendor</span>, <span class="ui">Invoice or receipt #</span>, <span class="ui">Invoice date</span>, <span class="ui">Amount</span> and <span class="ui">Cost code</span>.</li>
+        <li>Attach the file (PDF or photo).</li>
+        <li>Leave <span class="ui">Pay application</span> on "Not billed yet" until you add it to a packet.</li>
+        <li>Click <span class="ui">Add expense</span>.</li>
+      </ol>
+      <p>To add a stack at once, click <span class="ui">Upload receipts</span> and pick several files. The app guesses vendor and invoice number from each file name. Click each one to enter its amount and cost code.</p>
+      <p>The filters <span class="ui">Not billed</span>, <span class="ui">Billed, not paid</span> and <span class="ui">Paid</span> show where each expense stands. An expense's status follows the pay application it's in.</p>
+      <div class="note"><b>Avoid counting twice:</b> if an invoice is a sub's pay app, link it to the <span class="ui">Subcontract</span>. Linked expenses don't add to the budget again, because the sub's payments already count. Expenses with no cost code land on 01-000.</div>
+
+      <div class="try"><b>Practice</b>Take a phone photo of any receipt and add it as an expense on "Training job". Then open your application 1 packet and use <span class="ui">Add unbilled</span> to pull it in.</div>
+      <div class="done-row"><input type="checkbox" id="d9" data-l="l9"><label for="d9">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="lesson" id="l10" data-title="Plans, takeoffs and 3D">
+      <header><span class="num">10</span><div><h2>Plans, takeoffs and 3D</h2><p class="for">Upload plan sheets, measure lengths, areas and counts, and walk the building in 3D.</p></div></header>
+
+      <h3>Upload sheets</h3>
+      <ol>
+        <li>Open <span class="ui">Plans &amp; 3D</span> in the job and click <span class="ui">Upload plans</span>, or drag files onto the page.</li>
+        <li>Use PDF, PNG, JPEG or WebP files, up to 32 MB each.</li>
+        <li>One PDF becomes one card no matter how many pages it has. Pick the page inside the viewer.</li>
+      </ol>
+      <p>Name files like "A-101 Floor Plan.pdf" before you upload. The app reads the sheet number, title and discipline from the name and groups sheets by Architectural, Civil, Structural and so on. Use the gear icon on a card to fix the details or add a revision.</p>
+
+      <h3>Set the scale first</h3>
+      <ol>
+        <li>Open a sheet and click <span class="ui">Set scale</span>.</li>
+        <li>Pick the drawing scale, like 1/8" = 1'-0", and click <span class="ui">Use this scale</span>.</li>
+        <li>If the set was printed half size, or it's an image, choose <span class="ui">Calibrate</span> instead. Click both ends of a dimension you know, type its real length (like 24' 6"), and click <span class="ui">Set scale</span>.</li>
+      </ol>
+      <p>Each page has its own scale.</p>
+
+      <h3>Take off quantities</h3>
+      <table>
+        <tr><th>Tool</th><th>How to use it</th></tr>
+        <tr><td>Length</td><td>Click points along the run. Double-click or press Enter to finish.</td></tr>
+        <tr><td>Area</td><td>Click the corners. Double-click or press Enter to close the shape. The perimeter shows too.</td></tr>
+        <tr><td>Count</td><td>Click each item. Press Enter or <span class="ui">Save this count</span> to start a new count.</td></tr>
+        <tr><td>Erase</td><td>Click a measurement to remove it.</td></tr>
+        <tr><td>Pan</td><td>Drag to move. Scroll or pinch to zoom.</td></tr>
+      </table>
+      <ul>
+        <li>Give each measurement a name in the side panel, like "Storefront glass".</li>
+        <li><span class="ui">Copy list</span> copies all of them so you can paste into Excel.</li>
+        <li>While drawing: <kbd>Esc</kbd> cancels, <kbd>Backspace</kbd> removes the last point, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</li>
+        <li>Hold <kbd>Space</kbd> and drag to pan with any tool. Lines snap to 45 degrees. Hold <kbd>Alt</kbd> to turn snapping off.</li>
+      </ul>
+
+      <h3>3D walkthrough</h3>
+      <p>Click <span class="ui">3D walkthrough</span> on a floor plan. The app reads walls, doors, windows and equipment from the drawing, and finishes from the elevations and finish schedule if you uploaded them.</p>
+      <ul>
+        <li><span class="ui">Orbit</span>: drag to turn, right-drag to pan, scroll to zoom. Click a door to open it. Double-click the floor to start walking there.</li>
+        <li><span class="ui">Walk</span>: click to look around with the mouse (<kbd>Esc</kbd> lets go). <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows move, <kbd>Shift</kbd> runs, <kbd>E</kbd> opens the door in front of you.</li>
+        <li>On a phone: drag to turn, pinch to zoom, double-tap the floor to walk, and use the on-screen arrows.</li>
+        <li>Checkboxes turn <span class="ui">Equipment &amp; furnishings</span>, <span class="ui">Roof</span>, <span class="ui">Ceiling</span> and <span class="ui">Drawing on floor</span> on and off.</li>
+      </ul>
+      <p>If the model looks off, trace the outside walls yourself with the <span class="ui">Walls</span> tool (click corners along the wall centerline), then add <span class="ui">Door</span> and <span class="ui">Window</span> openings. Once a page has traced walls, the 3D uses only those. Set <span class="ui">Wall height</span> in the side panel.</p>
+
+      <div class="note"><b>Plan files stay on this device.</b> They are not in the backup. On a new phone or computer, upload the sheets again. The first time you open a PDF or the 3D view it needs an internet connection.</div>
+
+      <div class="try"><b>Practice</b>Upload one floor plan PDF to "Training job". Set the scale, measure one wall length and one room area, and copy the list into Excel. Then open the 3D walkthrough and walk through a door.</div>
+      <div class="done-row"><input type="checkbox" id="d10" data-l="l10"><label for="d10">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 11 -->
+    <section class="lesson" id="l11" data-title="Daily logs, punch and safety">
+      <header><span class="num">11</span><div><h2>Field: daily logs, punch list and safety</h2><p class="for">The records the superintendent keeps every day on site.</p></div></header>
+
+      <h3>Write a daily log</h3>
+      <ol>
+        <li>Click <span class="ui">Daily log</span> on the dashboard and pick the job, or open <span class="ui">Daily logs</span> in the job and click <span class="ui">New daily log</span>.</li>
+        <li>The crew count, manpower and author copy over from the last log. Change what's different today.</li>
+        <li>Pick the <span class="ui">Weather</span> and enter the high and low.</li>
+        <li>Fill in <span class="ui">Work performed</span> (required), then delays, deliveries, visitors and inspections, and safety notes.</li>
+        <li>Tick <span class="ui">Weather or delay day</span> if you lost the day. Those show as "Delay" in the list.</li>
+        <li>Click <span class="ui">Create daily log</span>.</li>
+      </ol>
+
+      <h3>Punch list</h3>
+      <ol>
+        <li>Open <span class="ui">Punch list</span> and click <span class="ui">New punch item</span>.</li>
+        <li>Describe the <span class="ui">Item</span>, add the <span class="ui">Location</span> and <span class="ui">Priority</span>, assign it to the trade, and set a due date.</li>
+        <li>Move the status from Open to Ready for review when the sub says it's fixed, then Closed after you check it.</li>
+      </ol>
+
+      <h3>Safety &amp; inspections</h3>
+      <p>Log toolbox talks, inspections, observations and incidents with the date, who ran it, how many attended and the result. A result of <span class="ui">Fail</span> or <span class="ui">Corrective action</span> stays open and shows on the dashboard under Needs attention until you mark it Pass.</p>
+
+      <div class="try"><b>Practice</b>Write today's daily log for "Training job" with weather and work performed. Add one punch item assigned to your subcontractor, then close it.</div>
+      <div class="done-row"><input type="checkbox" id="d11" data-l="l11"><label for="d11">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 12 -->
+    <section class="lesson" id="l12" data-title="Time clock and time cards">
+      <header><span class="num">12</span><div><h2>Time clock and time cards</h2><p class="for">Clock crews in and out from a phone, with the location and weather saved on every punch.</p></div></header>
+
+      <h3>Clock in</h3>
+      <ol>
+        <li>Open <span class="ui">Time cards</span>. The <span class="ui">Time clock</span> card is at the top.</li>
+        <li>Pick the <span class="ui">Employee</span> and the <span class="ui">Project</span>.</li>
+        <li>Optional: pick a backup weather and temperature, used only if live weather can't be reached.</li>
+        <li>Tap <span class="ui">Clock in</span>. The first time, the phone asks to share your location. Tap Allow.</li>
+      </ol>
+      <p>The person moves to <span class="ui">On the clock now</span> with a running timer, the location and the weather.</p>
+
+      <h3>Clock out</h3>
+      <p>Tap <span class="ui">Clock out</span> next to their name. The app saves the location and weather again and fills in the hours, rounded to the nearest quarter hour.</p>
+
+      <h3>Where location and weather come from</h3>
+      <ul>
+        <li>Location is the phone's GPS when allowed. If not, the job's street address is used, with a map link.</li>
+        <li>Weather comes live from Open-Meteo, a free weather service. If it doesn't answer (no signal), the backup weather you picked or today's daily log is used.</li>
+        <li>The job needs a street address for weather to work when GPS is off.</li>
+      </ul>
+
+      <h3>Time cards</h3>
+      <p>Below the clock is the weekly grid: one row per person and job, one column per day. Click any cell to add or change hours for that day. Use the arrows or <span class="ui">This week</span> to move between weeks. <span class="ui">Log time</span> adds hours by hand. Each entry has a cost code, and labor cost (hours times the person's rate) posts to the job's budget on that code.</p>
+
+      <div class="note"><b>One device per crew:</b> punches are saved on the phone that took them. If two foremen clock people in on two different phones, each phone only has its own punches. Pick one phone per crew, or export and import a backup to combine.</div>
+
+      <div class="try"><b>Practice</b>Clock yourself in on "Training job" from your phone. Wait a couple of minutes, clock out, then open the entry and look at the location and weather it saved.</div>
+      <div class="done-row"><input type="checkbox" id="d12" data-l="l12"><label for="d12">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 13 -->
+    <section class="lesson" id="l13" data-title="RFIs, submittals and client items">
+      <header><span class="num">13</span><div><h2>RFIs, submittals and client items</h2><p class="for">Everything that goes back and forth with the design team and the owner.</p></div></header>
+
+      <table>
+        <tr><th>Tool</th><th>Use it for</th><th>Statuses</th></tr>
+        <tr><td>RFIs</td><td>Questions to the design team. <span class="ui">Ball in court</span> is who owes the answer. The list shows days open.</td><td>Draft, Open, Answered, Closed</td></tr>
+        <tr><td>Submittals</td><td>Shop drawings, product data and samples. Set <span class="ui">Required on site by</span> and <span class="ui">Lead time (weeks)</span> so late ones stand out.</td><td>Pending through Approved, Revise &amp; resubmit, Rejected</td></tr>
+        <tr><td>Selections</td><td>Owner finish choices against allowances. The list shows over or under for each.</td><td>Awaiting client, Selected, Ordered, Installed</td></tr>
+        <tr><td>Meetings</td><td>Minutes and action items for OAC, sub coordination and other meetings.</td><td></td></tr>
+        <tr><td>Documents</td><td>A log of drawings, specs, contracts and permits with their current revision and a link to where the file lives (SharePoint, Drive, server).</td><td></td></tr>
+        <tr><td>Warranty</td><td>Claims after turnover and who is fixing them.</td><td>Open, Scheduled, Resolved</td></tr>
+      </table>
+
+      <h3>Write an RFI</h3>
+      <ol>
+        <li>Open <span class="ui">RFIs</span> and click <span class="ui">New RFI</span>. The number fills in (RFI-001, RFI-002).</li>
+        <li>Enter the <span class="ui">Subject</span> and <span class="ui">Question</span>, and the drawing or spec reference.</li>
+        <li>Set <span class="ui">Ball in court</span> and <span class="ui">Response due</span>.</li>
+        <li>Mark cost and schedule impact as None, TBD or Yes.</li>
+        <li>When the answer comes back, paste it in <span class="ui">Official response</span> and set the status to Answered.</li>
+      </ol>
+      <p>Late RFIs and submittals show in red on the sidebar badge, on the dashboard and on Reports.</p>
+
+      <div class="try"><b>Practice</b>Write an RFI on "Training job" with a response due date of yesterday. Check that it shows on the dashboard under Needs attention, then answer it.</div>
+      <div class="done-row"><input type="checkbox" id="d13" data-l="l13"><label for="d13">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 14 -->
+    <section class="lesson" id="l14" data-title="Dashboard, calendar and reports">
+      <header><span class="num">14</span><div><h2>Dashboard, calendar, to-dos, equipment and reports</h2><p class="for">The company-wide pages for running the week.</p></div></header>
+
+      <h3>Dashboard</h3>
+      <ul>
+        <li>Quick buttons across the top: <span class="ui">Daily log</span>, <span class="ui">Upload plans</span>, <span class="ui">Pay a sub</span>, <span class="ui">Pay app</span> and <span class="ui">To-do</span>.</li>
+        <li><span class="ui">Your jobs</span> shows a card for each live job with its progress.</li>
+        <li><span class="ui">Needs attention</span> pulls problems from every job: late RFIs, returned submittals, activities behind plan, cost codes over budget, pending change orders, overdue selections, open safety items, owner payments waiting more than 21 days, old draft pay apps, late to-dos and equipment due for service. Click one to go straight to it.</li>
+        <li>Also: open to-dos, the next two weeks, recent activity and the latest from the field.</li>
+      </ul>
+
+      <h3>Calendar</h3>
+      <p>Milestones, activity starts, due dates and meetings from every job on one month view. Filter to one job with the dropdown. Click an item to open it.</p>
+
+      <h3>To-dos</h3>
+      <p>Action items across all jobs. Tick the box to mark one done (an <span class="ui">Undo</span> shows up). Assign each to an employee with a due date and priority.</p>
+
+      <h3>Equipment</h3>
+      <p>Owned and rented equipment: asset tag, type, which job it's on, who has it, daily job cost rate and the next service date. Service that's due shows on the dashboard.</p>
+
+      <h3>Reports</h3>
+      <p>Company roll-ups for open jobs: financial summary, schedule performance against baseline, open items by job (late ones in red) and labor hours. Click <span class="ui">Print or save</span> to hand it out at the weekly ops meeting.</p>
+
+      <div class="try"><b>Practice</b>Open the dashboard and click the top item in Needs attention. Then open Reports and save it as a PDF.</div>
+      <div class="done-row"><input type="checkbox" id="d14" data-l="l14"><label for="d14">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <!-- 15 -->
+    <section class="lesson" id="l15" data-title="Settings and backups">
+      <header><span class="num">15</span><div><h2>Settings, backups and moving to a new device</h2><p class="for">Company name, cost codes, and keeping your data safe.</p></div></header>
+
+      <h3>Back up your data</h3>
+      <ol>
+        <li>Open <span class="ui">Settings</span>.</li>
+        <li>Click <span class="ui">Export backup</span>. A file named like blackwater-pm-backup-2026-12-15.json downloads.</li>
+        <li>Save it somewhere safe, like OneDrive, Google Drive or email it to yourself.</li>
+      </ol>
+      <p>Do this at least once a week, and always before clearing browser data or loading other data.</p>
+
+      <h3>Move to another phone or computer</h3>
+      <ol>
+        <li>Export a backup on the old device.</li>
+        <li>Open blackwaterpm.github.io on the new device.</li>
+        <li>On the first screen, pick <span class="ui">Import a backup</span> and choose the file. (Or Settings, <span class="ui">Import backup</span>.)</li>
+        <li>Upload plan sheets again, since they are not in the backup.</li>
+      </ol>
+      <div class="note"><b>Import replaces everything</b> on that device. It does not merge. If two devices both have new entries, only the one you import will be kept.</div>
+
+      <h3>Other settings</h3>
+      <ul>
+        <li><span class="ui">Company name</span> changes the name shown in the sidebar and on reports.</li>
+        <li><span class="ui">Cost codes</span>: change a code or description right in the table, click <span class="ui">Add code</span> for a new one, or the trash icon to remove one. Renaming a code updates the budget, subcontracts, change orders and time entries that use it.</li>
+        <li><span class="ui">Clear sample data</span> removes the sample jobs and keeps cost codes and settings.</li>
+        <li>The page shows how much browser storage you are using, out of about 5,000 KB.</li>
+      </ul>
+
+      <div class="try"><b>Practice</b>Export a backup in your practice window. Open a second private window and import it there. Your "Training job" should show up.</div>
+      <div class="done-row"><input type="checkbox" id="d15" data-l="l15"><label for="d15">I finished this lesson</label><span class="ok"></span></div>
+    </section>
+
+    <section class="card soon" id="soon">
+      <h2 style="margin-top:0">Coming soon</h2>
+      <p>These features are being built now. This guide will get a lesson for each once they are live.</p>
+      <ul>
+        <li>QuickBooks connection</li>
+        <li>Topography for cut and fill</li>
+        <li>Prices on takeoffs</li>
+      </ul>
+    </section>
+
+    <section class="card" id="ref">
+      <h2 style="margin-top:0">Quick reference</h2>
+      <table>
+        <tr><th>Keys</th><th>What they do</th></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd></td><td>Search and jump anywhere</td></tr>
+        <tr><td><kbd>N</kbd></td><td>New record on the current page</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Save the open form</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close a form or search</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd></td><td>Undo on a plan sheet</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>P</kbd></td><td>Print the page you're on</td></tr>
+      </table>
+      <table>
+        <tr><th>If you want to…</th><th>Go to</th></tr>
+        <tr><td>See what's late on every job</td><td>Dashboard, Needs attention</td></tr>
+        <tr><td>Bill the owner</td><td>Job, Schedule of values, New pay application</td></tr>
+        <tr><td>Pay a sub</td><td>Dashboard, Pay a sub, or job, Subcontracts, Record payment</td></tr>
+        <tr><td>Clock a crew in</td><td>Time cards, Time clock</td></tr>
+        <tr><td>Measure off the plans</td><td>Job, Plans &amp; 3D, open a sheet, Set scale</td></tr>
+        <tr><td>Keep a copy of everything</td><td>Settings, Export backup</td></tr>
+      </table>
+    </section>
+
+    <p class="foot">Blackwater PM training. Written from the version of the app live in December 2026.</p>
+  </main>
+</div>
+<script>
+(function () {
+  var KEY = 'bwpm-training-v1';
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; }
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* not kept */ } };
+  var lessons = Array.prototype.slice.call(document.querySelectorAll('section.lesson'));
+  var toc = document.getElementById('toc');
+  var jump = document.getElementById('jump');
+  var html = '', opts = '<option value="">Jump to a lesson…</option>';
+  lessons.forEach(function (s, i) {
+    html += '<li><a href="#' + s.id + '" data-id="' + s.id + '"><span class="n">' + (i + 1) + '</span><span>' + s.dataset.title + '</span></a></li>';
+    opts += '<option value="' + s.id + '">' + (i + 1) + '. ' + s.dataset.title + '</option>';
+  });
+  html += '<li class="sep">More</li><li><a href="#soon"><span class="n">+</span><span>Coming soon</span></a></li><li><a href="#ref"><span class="n">?</span><span>Quick reference</span></a></li>';
+  toc.innerHTML = html;
+  jump.innerHTML = opts;
+  jump.onchange = function () { if (jump.value) location.hash = jump.value; jump.value = ''; };
+
+  function paint() {
+    var n = 0;
+    lessons.forEach(function (s) {
+      var on = !!done[s.id];
+      if (on) n++;
+      var cb = s.querySelector('.done-row input');
+      cb.checked = on;
+      s.querySelector('.done-row .ok').textContent = on ? 'Done' : '';
+      var a = toc.querySelector('[data-id="' + s.id + '"]');
+      if (a) a.classList.toggle('done', on);
+    });
+    document.getElementById('progTxt').textContent = n + ' of ' + lessons.length + ' lessons done';
+    document.getElementById('progBar').style.width = (n / lessons.length * 100) + '%';
+  }
+  lessons.forEach(function (s) {
+    s.querySelector('.done-row input').onchange = function (e) { done[s.id] = e.target.checked; save(); paint(); };
+  });
+  document.getElementById('printBtn').onclick = function () { window.print(); };
+  document.getElementById('resetBtn').onclick = function () {
+    if (confirm('Clear your progress on every lesson?')) { done = {}; save(); paint(); location.hash = 'top'; }
+  };
+  paint();
+})();
+</script>
+</body>
+</html>
