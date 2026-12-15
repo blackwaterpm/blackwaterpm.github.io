@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blackwater PM training</title>
+<meta name="claude:search" content="A step-by-step training guide for Blackwater PM, a construction project management web app. Fifteen lessons walk through projects, schedules, budgets, subcontracts, pay applications, plans and 3D, daily logs and the time clock, each with a practice task and a checkbox to track progress. It looks like the app itself: a black sidebar of lessons with blue accents.">
 <meta name="theme-color" content="#07090c">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -747,8 +748,11 @@ th{color:var(--mute);font-weight:600;font-size:13.5px}
     s.querySelector('.done-row input').onchange = function (e) { done[s.id] = e.target.checked; save(); paint(); };
   });
   document.getElementById('printBtn').onclick = function () { window.print(); };
-  document.getElementById('resetBtn').onclick = function () {
-    if (confirm('Clear your progress on every lesson?')) { done = {}; save(); paint(); location.hash = 'top'; }
+  var rb = document.getElementById('resetBtn'), armed = null;
+  rb.onclick = function () {
+    if (!armed) { rb.textContent = 'Click again to clear progress'; armed = setTimeout(function () { armed = null; rb.textContent = 'Start over'; }, 4000); return; }
+    clearTimeout(armed); armed = null; rb.textContent = 'Start over';
+    done = {}; save(); paint(); location.hash = 'top';
   };
   paint();
 })();
